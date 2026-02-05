@@ -1,0 +1,46 @@
+﻿@page "/tenants"
+@inject TenantRepository TenantRepo
+
+<h1>Квартиросъёмщики</h1>
+
+@if (tenants == null)
+{
+    <p><em>Загрузка...</em></p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ФИО</th>
+                <th>Кол-во проживающих</th>
+                <th>Площадь</th>
+                <th>Тип квартиры</th>
+                <th>Долг (руб.)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var tenant in tenants)
+            {
+                <tr>
+                    <td>@tenant.FullName</td>
+                    <td>@tenant.ResidentsCount</td>
+                    <td>@tenant.LivingArea</td>
+                    <td>@tenant.ApartmentType</td>
+                    <td>@tenant.Debt.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a href="create-tenant" class="btn btn-success">Добавить квартиросъёмщика</a>
+
+@code {
+    private List<TenantDto>? tenants;
+
+    protected override async Task OnInitializedAsync()
+    {
+        tenants = await TenantRepo.GetAllAsync();
+    }
+}

@@ -1,0 +1,61 @@
+﻿@page "/create-tenant"
+@inject TenantRepository TenantRepo
+@inject TariffRepository TariffRepo
+@inject NavigationManager Navigation
+
+<h3>Создание квартиросъёмщика</h3>
+
+<EditForm Model="@model" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="form-group">
+        <label>ФИО:</label>
+        <InputText @bind-Value="model.FullName" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>Кол-во проживающих:</label>
+        <InputNumber @bind-Value="model.ResidentsCount" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>Площадь:</label>
+        <InputNumber @bind-Value="model.LivingArea" class="form-control" step="0.01" />
+    </div>
+
+    <div class="form-group">
+        <label>Тип квартиры:</label>
+        <InputText @bind-Value="model.ApartmentType" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>Тариф ID:</label>
+        <InputSelect @bind-Value="model.TariffId" class="form-control">
+            @foreach (var tariff in tariffs!)
+            {
+                <option value="@tariff.Id">@tariff.ApartmentType</option>
+            }
+        </InputSelect>
+    </div>
+
+    <button type="submit" class="btn btn-success">Создать</button>
+    <a href="/tenants" class="btn btn-secondary">Отмена</a>
+</EditForm>
+
+@code {
+    private CreateTenantModel model = new();
+    private List<TariffDto>? tariffs;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        tariffs = await TariffRepo.GetAllAsync();
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        await TenantRepo.CreateAsync(model);
+        Navigation.NavigateTo("/tenants");
+    }
+}
